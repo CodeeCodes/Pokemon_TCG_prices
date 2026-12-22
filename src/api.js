@@ -1,4 +1,5 @@
 import axios from "axios";
+import { joinSets, searchCards, SORTS } from "./search";
 
 // Vite only exposes variables that start with VITE_.
 // The key is optional: without one the API just has lower rate limits.
@@ -42,12 +43,36 @@ function get(path, params = {}) {
 // Quotes, backslashes and wildcards would break the API's query syntax
 const clean = (text) => text.replace(/["\\*]/g, "").trim();
 
+// The published site carries its own daily copy of all cards and prices (see
+// scripts/build_data.js). Without that copy, everything comes from the live API.
+let copy;
+function loadCopy() {
+  if (!copy) {
+    const file = (name) =>
+      axios
+        .get(`${import.meta.env.BASE_URL}data/${name}.json`)
+        .then(({ data }) => {
+          if (!Array.isArray(data)) throw new Error(`No saved ${name}`);
+          return data;
+        });
+    copy = Promise.all([file("sets"), file("cards")])
+      .then(([sets, cards]) => joinSets(sets, cards))
+      .catch(() => null);
+  }
+  return copy;
+}
+
 export async function fetchSets() {
+  const saved = await loadCopy();
+  if (saved) return saved.sets;
   return (await get("/sets", { orderBy: "-releaseDate" })).data;
 }
 
 export async function fetchCard(id) {
-  return (await get(`/cards/${encodeURIComponent(id)}`)).data;
+  const saved = await loadCopy();
+  const card = saved?.cards.find((c) => c.id === id);
+  // Not in the copy: it may be a brand new card
+  return card || (await get(`/cards/${encodeURIComponent(id)}`)).data;
 }
 
 export async function fetchCards({
@@ -58,20 +83,34 @@ export async function fetchCards({
   type = "",
   sort = "",
 } = {}) {
+  const saved = await loadCopy();
+  if (saved) {
+    const found = searchCards(saved.cards, { name, set, type, sort });
+    return {
+      cards: found.slice((page - 1) * pageSize, page * pageSize),
+      totalCount: found.length,
+      hasMore: page * pageSize < found.length,
+    };
+  }
+
   const filters = [];
   if (clean(name)) filters.push(`name:"*${clean(name)}*"`);
   if (clean(set)) filters.push(`set.id:"${clean(set)}"`);
   if (clean(type)) filters.push(`types:"${clean(type)}"`);
 
-  const params = { page, pageSize };
+  const params = { page, pageSize, orderBy: SORTS[sort]?.api };
   if (filters.length) params.q = filters.join(" ");
-  if (sort) params.orderBy = sort;
 
   const { data, totalCount } = await get("/cards", params);
   return { cards: data, totalCount, hasMore: page * pageSize < totalCount };
 }
 
 export async function fetchCardsByIds(ids) {
+  const saved = await loadCopy();
+  if (saved) {
+    const wanted = new Set(ids);
+    return saved.cards.filter((card) => wanted.has(card.id));
+  }
   const cards = [];
   for (let i = 0; i < ids.length; i += 50) {
     const q = ids

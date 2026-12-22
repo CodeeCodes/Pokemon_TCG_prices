@@ -19,7 +19,7 @@ export default [
     },
   },
   {
-    files: ["**/*.test.jsx"],
+    files: ["**/*.test.{js,jsx}"],
     languageOptions: { globals: globals.vitest },
   },
 ];
