@@ -14,7 +14,8 @@
     "build": "vite build",
     "test": "vitest run",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "data": "node scripts/build_data.js"
   },
   "type": "module",
   "devDependencies": {

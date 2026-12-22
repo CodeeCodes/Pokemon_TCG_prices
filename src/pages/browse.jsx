@@ -1,18 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import { fetchSets } from "../api";
+import { DEFAULT_SORT, SORTS } from "../search";
 import Results from "../components/results";
 import useTitle from "../components/use_title";
 
 const TYPING_DELAY_MS = 400;
-const DEFAULT_SORT = "-cardmarket.prices.trendPrice";
-const SORTS = [
-  [DEFAULT_SORT, "Europe price, high to low"],
-  ["cardmarket.prices.trendPrice", "Europe price, low to high"],
-  ["-set.releaseDate", "Newest first"],
-  ["set.releaseDate", "Oldest first"],
-  ["name", "Name, A to Z"],
-];
 const TYPES = [
   "Colorless", "Darkness", "Dragon", "Fairy", "Fighting", "Fire",
   "Grass", "Lightning", "Metal", "Psychic", "Water",
@@ -24,7 +17,7 @@ export default function Browse() {
   const name = params.get("name") || "";
   const set = params.get("set") || "";
   const type = params.get("type") || "";
-  const sort = params.get("sort") || DEFAULT_SORT;
+  const sort = SORTS[params.get("sort")] ? params.get("sort") : DEFAULT_SORT;
 
   const [text, setText] = useState(name);
   const [sets, setSets] = useState([]);
@@ -104,7 +97,7 @@ export default function Browse() {
           <label>
             Sort by
             <select value={sort} onChange={(e) => update("sort", e.target.value)}>
-              {SORTS.map(([value, label]) => (
+              {Object.entries(SORTS).map(([value, { label }]) => (
                 <option value={value} key={value}>
                   {label}
                 </option>

@@ -1,8 +1,15 @@
-$red: #cc0000;
+$red: #b80000;
 $yellow: #ffcb05;
-$ink: #1b1b1f;
-$muted: #5c5c66;
-$line: #dcdce2;
+$black: #121214;
+$ground: #161618;
+$surface: #26262b;
+$text: #f4f4f6;
+$muted: #b0b0ba;
+$line: #3d3d45;
+
+:root {
+  color-scheme: dark;
+}
 
 *,
 *::before,
@@ -12,8 +19,8 @@ $line: #dcdce2;
 
 body {
   margin: 0;
-  background: white;
-  color: $ink;
+  background: $ground;
+  color: $text;
   font: 17px/1.5 "Jost Variable", Futura, "Trebuchet MS", sans-serif;
 }
 
@@ -42,7 +49,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid $ink;
+  outline: 3px solid $yellow;
   outline-offset: 2px;
 }
 
@@ -53,8 +60,8 @@ select {
   padding: 0 14px;
   border: 1px solid #85858f;
   border-radius: 8px;
-  background-color: white;
-  color: $ink;
+  background-color: $surface;
+  color: $text;
   font: inherit;
 }
 
@@ -89,7 +96,7 @@ select {
   border: 0;
   border-radius: 8px;
   background: $yellow;
-  color: $ink;
+  color: $black;
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -98,7 +105,8 @@ select {
     background: #f0bd00;
   }
   &-quiet {
-    background: #ececf0;
+    background: $surface;
+    color: $text;
     &:hover {
       background: $line;
     }
@@ -112,8 +120,8 @@ select {
   min-width: 160px;
   height: 44px;
   border-radius: 8px;
-  background: $ink;
-  color: white;
+  background: $surface;
+  color: $text;
   font-weight: 600;
   button {
     width: 44px;
@@ -138,7 +146,7 @@ select {
 .notice {
   padding: 24px;
   border-radius: 12px;
-  background: #fdeaea;
+  background: #4a1a1a;
   p {
     margin: 0 0 12px;
   }
@@ -189,7 +197,7 @@ select {
   padding: 0 7px;
   border-radius: 12px;
   background: $yellow;
-  color: $ink;
+  color: $black;
   font-size: 15px;
   line-height: 24px;
   text-align: center;
@@ -199,7 +207,7 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 380px;
-  background: $yellow;
+  background: $black;
   &_text {
     align-self: center;
     width: 100%;
@@ -216,7 +224,7 @@ select {
     }
     input {
       min-height: 58px;
-      border: 2px solid $ink;
+      border: 2px solid $yellow;
       font-size: 20px;
     }
   }
@@ -273,20 +281,20 @@ select {
   }
   &_image {
     object-fit: contain;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
     transition: transform 0.15s ease-out;
     &-missing {
       display: grid;
       place-items: center;
       padding: 20px;
-      background: #ececf0;
+      background: $surface;
       font-weight: 600;
       text-align: center;
       filter: none;
     }
   }
   &_skeleton {
-    background: #ececf0;
+    background: $surface;
   }
   &_name {
     margin: 16px 0 4px;
@@ -322,13 +330,14 @@ select {
   padding: 18px;
   border: 1px solid $line;
   border-radius: 12px;
+  background: $surface;
   color: $muted;
   text-decoration: none;
   &:hover {
-    border-color: $ink;
+    border-color: $yellow;
   }
   strong {
-    color: $ink;
+    color: $text;
     font-size: 18px;
     line-height: 1.25;
   }
@@ -414,11 +423,13 @@ table {
 
 .footer {
   padding: 120px 20px 0;
-  background: url(../assets/photos/pokemon_background_main.jpeg) center / cover;
+  // The pixel map, dimmed so it looks like night
+  background: linear-gradient(rgba(10, 14, 40, 0.65), rgba(10, 14, 40, 0.65)),
+    url(../assets/photos/pokemon_background_main.jpeg) center / cover;
   p {
     margin: 0 -20px;
     padding: 16px 20px;
-    background: $ink;
+    background: $black;
     color: white;
     font-size: 15px;
     text-align: center;
