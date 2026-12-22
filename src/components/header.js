@@ -1,23 +1,25 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import { useCollection } from "../collection";
 
-export default function header() {
+export default function Header() {
+  const { items } = useCollection();
+  const total = items.reduce((sum, item) => sum + item.count, 0);
+
   return (
-    <div className="header">
-      <NavLink to="/">
-        <h1 className="header_name">Pokemon TCG Prices</h1>
-      </NavLink>
-      <div className="header_link_div">
-        <NavLink to="/sets">
-          <h2 className="header_link">SETS</h2>
+    <header className="header">
+      <Link className="header_name" to="/">
+        Pokemon TCG Prices
+      </Link>
+      <nav className="header_links">
+        <NavLink to="/" end>
+          Cards
         </NavLink>
-        <NavLink to="/search">
-          <h2 className="header_link">SEARCH</h2>
+        <NavLink to="/sets">Sets</NavLink>
+        <NavLink to="/collection">
+          My collection{total > 0 && <span className="badge">{total}</span>}
         </NavLink>
-        <NavLink to="/cards">
-          <h2 className="header_link">CARDS</h2>
-        </NavLink>
-      </div>
-    </div>
+      </nav>
+    </header>
   );
 }
