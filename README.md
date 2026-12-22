@@ -11,6 +11,8 @@ Look up any Pokemon trading card and see what it sells for in the US and Europe.
 Built with React, React Router, Axios and Sass, using the
 [Pokemon TCG API](https://pokemontcg.io).
 
+**Live site:** https://codeecodes.github.io/Pokemon_TCG_prices/
+
 ## Run it
 
 You need Node 18 or newer.
@@ -22,8 +24,8 @@ npm start
 
 Then open http://localhost:3000.
 
-`npm test` runs the tests and `npm run build` makes a production build. When
-you host it, send every path to `index.html` so that links like `/sets` work.
+`npm test` runs the tests and `npm run build` makes a production build. Every
+push to `main` is tested and published to GitHub Pages.
 
 ## API key (optional)
 
