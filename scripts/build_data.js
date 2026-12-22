@@ -5,7 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 const API = "https://api.pokemontcg.io/v2";
 const OUT = new URL("../public/data/", import.meta.url);
 const PAGE_SIZE = 250;
-const PARALLEL = 3;
+const PARALLEL = 5;
 const MAX_ATTEMPTS = 40;
 const key = process.env.POKEMON_API_KEY;
 
@@ -24,7 +24,7 @@ async function get(path) {
       problem = `status ${response.status}`;
       if (response.status === 429) pause = 20000;
     } catch (error) {
-      problem = error.message;
+      problem = error.cause?.message || error.message;
     }
     await wait(pause);
   }
@@ -70,6 +70,7 @@ const cards = new Map();
 const loadPage = async (page) => {
   const result = await get(`/cards?orderBy=id&pageSize=${PAGE_SIZE}&page=${page}`);
   for (const card of result.data) cards.set(card.id, compact(card));
+  console.log(`Page ${page}: ${cards.size} of ${result.totalCount} cards`);
   return result.totalCount;
 };
 

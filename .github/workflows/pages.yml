@@ -32,7 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       # The card data is fetched once a day and reused by other runs that day.
-      # If fetching fails, the last good copy is published again.
+      # If fetching fails, the last good copy is published again. Without any
+      # copy the site still works, but asks the live API.
       - id: today
         run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - id: data
@@ -42,9 +43,9 @@ jobs:
           key: cards-${{ hashFiles('scripts/build_data.js') }}-${{ steps.today.outputs.date }}
           restore-keys: cards-${{ hashFiles('scripts/build_data.js') }}-
       - if: steps.data.outputs.cache-hit != 'true'
-        run: npm run data || test -f public/data/cards.json
+        run: npm run data || echo '::warning::Could not refresh the card data'
         timeout-minutes: 30
-      - if: steps.data.outputs.cache-hit != 'true'
+      - if: steps.data.outputs.cache-hit != 'true' && hashFiles('public/data/cards.json') != ''
         uses: actions/cache/save@v4
         with:
           path: public/data
