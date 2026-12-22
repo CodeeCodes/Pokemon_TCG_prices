@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import CardImage from "./card_image";
 import Counter from "./counter";
 import { usPrice, euPrice, usd, eur } from "../prices";

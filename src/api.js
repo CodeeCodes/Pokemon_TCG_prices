@@ -1,8 +1,8 @@
 import axios from "axios";
 
-// Create React App only exposes variables that start with REACT_APP_.
+// Vite only exposes variables that start with VITE_.
 // The key is optional: without one the API just has lower rate limits.
-const apiKey = process.env.REACT_APP_POKEMON_API_KEY;
+const apiKey = import.meta.env.VITE_POKEMON_API_KEY;
 
 const api = axios.create({
   baseURL: "https://api.pokemontcg.io/v2",

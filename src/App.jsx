@@ -5,7 +5,7 @@ import {
   Link,
   useLocation,
   useNavigationType,
-} from "react-router-dom";
+} from "react-router";
 import { CollectionProvider } from "./collection";
 import Header from "./components/header";
 import Browse from "./pages/browse";

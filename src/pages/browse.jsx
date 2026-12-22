@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { fetchSets } from "../api";
 import Results from "../components/results";
 import useTitle from "../components/use_title";
