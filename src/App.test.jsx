@@ -1,10 +1,10 @@
 import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import App from "./App";
 import { fetchCard, fetchCards, fetchCardsByIds, fetchSets } from "./api";
 
-jest.mock("./api");
+vi.mock("./api");
 
 const makeCard = (id, name, market) => ({
   id,
@@ -24,10 +24,10 @@ const pageOf = (cards, hasMore = false) => ({ cards, hasMore, totalCount: cards.
 
 let reachEnd;
 beforeEach(() => {
-  jest.resetAllMocks();
+  vi.resetAllMocks();
   localStorage.clear();
-  jest.spyOn(console, "error").mockImplementation(() => {});
-  window.scrollTo = jest.fn();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  window.scrollTo = vi.fn();
   fetchSets.mockResolvedValue([
     { id: "base1", name: "Base", series: "Original", releaseDate: "1999/01/09", total: 102 },
     { id: "sv1", name: "Scarlet", series: "Modern", releaseDate: "2023/03/31", total: 258 },
@@ -56,7 +56,7 @@ test("typing a name searches once, after a pause", async () => {
     pageOf(name ? [makeCard("a", "Charizard", 12.5)] : [])
   );
   renderAt("/");
-  userEvent.type(screen.getByLabelText("Card name"), "char");
+  await userEvent.type(screen.getByLabelText("Card name"), "char");
   expect(await screen.findByText("Charizard")).toBeInTheDocument();
   expect(screen.getByText("$12.50")).toBeInTheDocument();
   expect(fetchCards.mock.calls.map(([args]) => args.name)).toEqual(["", "char"]);
@@ -67,7 +67,7 @@ test("filters come from the address and can be cleared", async () => {
   renderAt("/?set=base1&type=Fire");
   expect(await screen.findByText(/No cards match/)).toBeInTheDocument();
   expect(fetchCards.mock.calls[0][0]).toMatchObject({ set: "base1", type: "Fire" });
-  userEvent.click(screen.getByText("Clear"));
+  await userEvent.click(screen.getByText("Clear"));
   await waitFor(() =>
     expect(fetchCards).toHaveBeenLastCalledWith(expect.objectContaining({ set: "", type: "" }))
   );
@@ -97,7 +97,7 @@ test("a failed load can be retried", async () => {
 test("sets can be filtered and link to their cards", async () => {
   renderAt("/sets");
   await screen.findByText("Scarlet");
-  userEvent.type(screen.getByLabelText("Find a set"), "orig");
+  await userEvent.type(screen.getByLabelText("Find a set"), "orig");
   expect(screen.queryByText("Scarlet")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Base/ })).toHaveAttribute("href", "/?set=base1");
 });
@@ -116,9 +116,9 @@ test("card page shows prices, and says when a card does not exist", async () => 
 test("collection counts cards, is saved, and refreshes prices", async () => {
   fetchCards.mockResolvedValue(pageOf([makeCard("a", "Pikachu", 10), makeCard("b", "Potion")]));
   const { unmount } = renderAt("/");
-  userEvent.click(await screen.findByLabelText("Add Pikachu to my collection"));
-  userEvent.click(screen.getByLabelText("Add one Pikachu"));
-  userEvent.click(screen.getByLabelText("Add Potion to my collection"));
+  await userEvent.click(await screen.findByLabelText("Add Pikachu to my collection"));
+  await userEvent.click(screen.getByLabelText("Add one Pikachu"));
+  await userEvent.click(screen.getByLabelText("Add Potion to my collection"));
   unmount();
 
   fetchCardsByIds.mockResolvedValue([makeCard("a", "Pikachu", 15)]);

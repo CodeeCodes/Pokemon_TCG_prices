@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { fetchCardsByIds } from "../api";
 import { useCollection } from "../collection";
 import Card from "../components/card";
